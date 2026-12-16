@@ -1,12 +1,13 @@
 import os
+import secrets
 
-DB = {
-    "host": "127.0.0.1",
-    "port": os.environ.get("PGPORT", "5432"),
-    "dbname": "fitclub",
-    "user": "fit_app",
-    "password": "fitclub_demo",
-}
+from psycopg.conninfo import conninfo_to_dict
+
+LOCAL_DB_URL = f"postgresql://fit_app:fitclub_demo@127.0.0.1:{os.environ.get('PGPORT', '5432')}/fitclub"
+
+DB = conninfo_to_dict(os.environ.get("DB_URL", LOCAL_DB_URL))
+SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+ON_VERCEL = "VERCEL" in os.environ
 
 STATUS_NAMES = {
     "booked": "Запланировано",

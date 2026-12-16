@@ -9,7 +9,7 @@ from flask import Flask, abort, g, jsonify, render_template, request, session, u
 from werkzeug.exceptions import HTTPException
 
 import db
-from config import DB, PAYMENT_METHODS, STATUS_NAMES
+from config import DB, ON_VERCEL, PAYMENT_METHODS, SECRET_KEY, STATUS_NAMES
 from views import admin, auth, client, dashboard, directories, home
 
 WEEKDAYS = ("понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье")
@@ -22,9 +22,10 @@ ERRORS = {
 def create_app():
     app = Flask(__name__)
     app.config.update(
-        SECRET_KEY=secrets.token_hex(32),
+        SECRET_KEY=SECRET_KEY,
         DB=DB,
         SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SECURE=ON_VERCEL,
         SESSION_COOKIE_SAMESITE="Lax",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
         MAX_CONTENT_LENGTH=256 * 1024,
@@ -120,7 +121,9 @@ def register_error_handlers(app):
         return error_page(500, "Что-то пошло не так", "Действие не выполнено. Попробуйте ещё раз.")
 
 
+app = create_app()
+
 if __name__ == "__main__":
     if "NO_BROWSER" not in os.environ:
         threading.Timer(1.5, webbrowser.open, ["http://127.0.0.1:5000"]).start()
-    create_app().run(host="127.0.0.1", port=5000, load_dotenv=False)
+    app.run(host="127.0.0.1", port=5000, load_dotenv=False)

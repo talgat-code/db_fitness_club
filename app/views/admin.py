@@ -1,5 +1,3 @@
-from datetime import datetime
-
 import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
@@ -99,7 +97,8 @@ def read_session(old=None):
         "starts_at": forms.date_time(form, "starts_at", "Начало"),
     }
     time_changed = old is None or new["starts_at"] != old["starts_at"]
-    if time_changed and new["starts_at"] <= datetime.now():
+    now = db.query_one("SELECT LOCALTIMESTAMP AS now")["now"]
+    if time_changed and new["starts_at"] <= now:
         raise ValueError("Начало занятия должно быть в будущем")
     if old:
         new["session_id"] = old["session_id"]
