@@ -20,6 +20,7 @@ def get_db():
             autocommit=True,
             row_factory=dict_row,
         )
+        g.db.execute("SET ROLE fit_app")
     return g.db
 
 
