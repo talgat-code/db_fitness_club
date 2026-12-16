@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Покупка абонемента{% endblock %}
+
+{% block content %}
+  <div class="buy">
+    <img src="{{ url_for('static', filename='img/hero.jpg') }}" alt="">
+    <form class="card narrow" method="post"
+          data-confirm="Купить абонемент «{{ plan.plan_name }}» за {{ plan.price|money }}?">
+      <h1>Покупка абонемента</h1>
+      {{ csrf() }}
+      <ul class="summary">
+        <li>
+          <span>Тариф</span>
+          <span>{{ plan.plan_name }}</span>
+        </li>
+        <li>
+          <span>Срок с сегодняшнего дня</span>
+          <span>{{ plan.duration_days }} дн.</span>
+        </li>
+        <li>
+          <span>Посещения</span>
+          <span>{{ 'Без ограничения' if plan.visit_limit is none else plan.visit_limit }}</span>
+        </li>
+        <li class="total">
+          <span>Цена</span>
+          <span>{{ plan.price|money }}</span>
+        </li>
+      </ul>
+      <fieldset>
+        <legend>Способ оплаты</legend>
+        {% for key, name in METHOD.items() %}
+          <label class="check">
+            <input type="radio" name="method" value="{{ key }}" required {{ 'checked' if request.form.method == key }}>
+            {{ name }}
+          </label>
+        {% endfor %}
+      </fieldset>
+      <p class="muted">Учебный проект: деньги не списываются.</p>
+      <button>Купить</button>
+      <p><a href="{{ url_for('client.memberships') }}">Вернуться к тарифам</a></p>
+    </form>
+  </div>
+{% endblock %}

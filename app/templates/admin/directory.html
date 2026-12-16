@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}{{ directory.title }}{% endblock %}
+
+{% macro cell(value, kind) %}
+  {% if kind == 'flag' %}
+    {{ 'Да' if value else 'Нет' }}
+  {% elif kind == 'price' %}
+    {{ value|money }}
+  {% elif kind == 'optional' %}
+    {{ 'Без ограничения' if value is none else value }}
+  {% else %}
+    {{ '—' if value is none else value }}
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+  <nav class="pages" aria-label="Справочники">
+    {% for key, item in directories.items() %}
+      <a href="{{ url_for('directories.show', table=key) }}" {% if key == table %}aria-current="page"{% endif %}>{{ item.title }}</a>
+    {% endfor %}
+  </nav>
+  <div class="head">
+    <h1>{{ directory.title }}</h1>
+    <a class="button" href="{{ url_for('directories.edit', table=table) }}">Добавить</a>
+  </div>
+
+  {% if rows %}
+    {% set photos = {'trainers': 'trainers', 'class_types': 'classes'} %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            {% for field in directory.fields %}
+              <th class="{{ 'num' if field.kind in ('number', 'price') }}">{{ field.label.split(' (')[0] }}</th>
+            {% endfor %}
+            <th class="num">{{ 'Продано' if table == 'membership_plans' else 'Занятий' }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            {% set row_id = row[directory.key] %}
+            <tr>
+              {% for field in directory.fields %}
+                <td class="{{ 'num' if field.kind in ('number', 'price') }}">
+                  {% if loop.first and table in photos %}
+                    <img class="thumb" src="{{ photo(photos[table], row_id) }}" alt="">
+                  {% endif %}
+                  {{ cell(row[field.name], field.kind) }}
+                </td>
+              {% endfor %}
+              <td class="num">{{ row.used }}</td>
+              <td>
+                <div class="row">
+                  <a href="{{ url_for('directories.edit', table=table, row_id=row_id) }}">Изменить</a>
+                  <form method="post" action="{{ url_for('directories.delete', table=table, row_id=row_id) }}"
+                        data-confirm="Удалить «{{ row[directory.name] }}»?">
+                    {{ csrf() }}
+                    <button class="link danger">Удалить</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <section class="empty">
+      <h2>Записей пока нет</h2>
+    </section>
+  {% endif %}
+{% endblock %}

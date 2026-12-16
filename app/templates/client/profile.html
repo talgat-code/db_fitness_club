@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+  {% set form = request.form or client %}
+  <form class="card narrow" method="post">
+    <h1>Профиль</h1>
+    {{ csrf() }}
+    <label>
+      Email
+      <input value="{{ user.email }}" disabled>
+    </label>
+    <label>
+      Имя и фамилия
+      <input name="full_name" required minlength="2" maxlength="100" autocomplete="name" value="{{ form.full_name }}">
+    </label>
+    <label>
+      Телефон
+      <input name="phone" type="tel" required autocomplete="tel" value="{{ form.phone }}">
+    </label>
+    <label>
+      Дата рождения (необязательно)
+      <input name="birth_date" type="date" min="1920-01-01" autocomplete="bday" value="{{ form.birth_date or '' }}">
+    </label>
+    <button>Сохранить</button>
+  </form>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, flashes with context %}
+{% block title %}Вход{% endblock %}
+{% block page %}split{% endblock %}
+{% block messages %}{% endblock %}
+
+{% block content %}
+  <img src="{{ url_for('static', filename='img/gym.jpg') }}" alt="">
+  <div class="side">
+    <div class="narrow">{{ flashes() }}</div>
+    <form class="card narrow" method="post">
+      <h1>Вход</h1>
+      {{ csrf() }}
+      <label>
+        Email
+        <input name="email" type="email" required autofocus autocomplete="username" value="{{ request.form.email }}">
+      </label>
+      <label>
+        Пароль
+        <input name="password" type="password" required autocomplete="current-password">
+      </label>
+      <button>Войти</button>
+      <p class="muted">Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a></p>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Фитнес-клуб{% endblock %}
+{% block page %}home{% endblock %}
+
+{% block content %}
+  <div class="hero">
+    <img src="{{ url_for('static', filename='img/hero.jpg') }}" alt="Тренировка со штангой">
+    <div class="wrap">
+      <h1>Фитнес-клуб с&nbsp;групповыми тренировками</h1>
+      <p>Йога, бокс, кроссфит, сайкл и другие занятия. Запись онлайн.</p>
+      <div class="row">
+        <a class="button yellow" href="#plans">Выбрать абонемент</a>
+        <a class="button outline" href="#schedule">Ближайшие занятия</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="wrap" id="classes">
+    <h2>Занятия</h2>
+    <ul class="tiles">
+      {% for class in classes %}
+        <li>
+          <img src="{{ photo('classes', class.class_type_id) }}" alt="{{ class.class_name }}" loading="lazy">
+          <div>
+            <h3>{{ class.class_name }}</h3>
+            <span>{{ class.level }} уровень, {{ class.duration_min }} мин</span>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if sessions %}
+    <section class="wrap" id="schedule">
+      <h2>Ближайшие занятия</h2>
+      <ul class="sessions">
+        {% for session in sessions %}
+          <li>
+            <img src="{{ photo('classes', session.class_type_id) }}" alt="" loading="lazy">
+            <div>
+              <time datetime="{{ session.starts_at.isoformat() }}">{{ session.starts_at.strftime('%H:%M') }}</time>
+              <span class="muted">{{ session.starts_at.strftime('%d.%m') }}, {{ session.starts_at|weekday }}</span>
+            </div>
+            <strong>{{ session.class_name }}</strong>
+            <div>
+              {{ session.trainer }}
+              <span class="muted">{{ session.hall_name }}</span>
+            </div>
+            <a class="button" href="{{ url_for('client.schedule') }}">Записаться</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <section class="wrap" id="trainers">
+    <h2>Тренеры</h2>
+    <ul class="people">
+      {% for trainer in trainers %}
+        <li>
+          <img src="{{ photo('trainers', trainer.trainer_id) }}" alt="{{ trainer.full_name }}" loading="lazy">
+          <h3>{{ trainer.full_name }}</h3>
+          <span>{{ trainer.specialization }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="wrap" id="plans">
+    <h2>Абонементы</h2>
+    {% include "_prices.html" %}
+  </section>
+
+  {% if not user %}
+    <div class="banner">
+      <img src="{{ url_for('static', filename='img/hall.jpg') }}" alt="" loading="lazy">
+      <div class="wrap">
+        <h2>Станьте клиентом клуба</h2>
+        <a class="button yellow" href="{{ url_for('auth.register') }}">Зарегистрироваться</a>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, flashes with context %}
+{% block title %}Регистрация{% endblock %}
+{% block page %}split{% endblock %}
+{% block messages %}{% endblock %}
+
+{% block content %}
+  {% set form = request.form %}
+  <img src="{{ url_for('static', filename='img/register.jpg') }}" alt="">
+  <div class="side">
+    <div class="narrow">{{ flashes() }}</div>
+    <form class="card narrow" method="post">
+      <h1>Регистрация</h1>
+      {{ csrf() }}
+      <label>
+        Имя и фамилия
+        <input name="full_name" required minlength="2" maxlength="100" autocomplete="name" value="{{ form.full_name }}">
+      </label>
+      <label>
+        Email
+        <input name="email" type="email" required maxlength="100" autocomplete="username" value="{{ form.email }}">
+      </label>
+      <label>
+        Телефон
+        <input name="phone" type="tel" required placeholder="+7 701 123 45 67" autocomplete="tel" value="{{ form.phone }}">
+      </label>
+      <label>
+        Дата рождения (необязательно)
+        <input name="birth_date" type="date" min="1920-01-01" autocomplete="bday" value="{{ form.birth_date }}">
+      </label>
+      <label>
+        Пароль (не короче 8 символов)
+        <input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+      </label>
+      <label>
+        Повторите пароль
+        <input name="password2" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+      </label>
+      <button>Зарегистрироваться</button>
+      <p class="muted">Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a></p>
+    </form>
+  </div>
+{% endblock %}

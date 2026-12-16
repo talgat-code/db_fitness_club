@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}{{ directory.title }}{% endblock %}
+
+{% macro input(field, value) %}
+  {% if field.kind == 'long' %}
+    <textarea name="{{ field.name }}" rows="3" maxlength="1000">{{ value }}</textarea>
+  {% elif field.kind == 'level' %}
+    <select name="{{ field.name }}" required>
+      <option value="">Выберите</option>
+      {% for level in levels %}
+        <option {{ 'selected' if level == value }}>{{ level }}</option>
+      {% endfor %}
+    </select>
+  {% elif field.kind == 'price' %}
+    <input name="{{ field.name }}" type="number" required min="0.01" step="0.01" value="{{ value }}">
+  {% elif field.kind in ('number', 'optional') %}
+    <input name="{{ field.name }}" type="number" {{ 'required' if field.kind == 'number' }} min="1" value="{{ value }}">
+  {% else %}
+    <input name="{{ field.name }}" type="{{ field.kind }}" required maxlength="100" value="{{ value }}">
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+  {% set form = request.form or row %}
+  <form class="card narrow" method="post">
+    <h1>{{ directory.singular }}: {{ 'изменение' if row_id else 'новая запись' }}</h1>
+    {{ csrf() }}
+    {% for field in directory.fields %}
+      {% if field.kind == 'flag' %}
+        <label class="check">
+          <input type="checkbox" name="{{ field.name }}" value="1" {{ 'checked' if form[field.name] }}>
+          {{ field.label }}
+        </label>
+      {% else %}
+        <label>
+          {{ field.label }}
+          {{ input(field, '' if form[field.name] is none else form[field.name]) }}
+        </label>
+      {% endif %}
+    {% endfor %}
+    <button>Сохранить</button>
+    <p><a href="{{ url_for('directories.show', table=table) }}">Отмена</a></p>
+  </form>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% macro csrf() %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{% endmacro %}
+
+{% macro flashes() %}
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="flash {{ category }}" role="status">{{ message }}</p>
+  {% endfor %}
+{% endmacro %}
+
+{% macro nav_link(endpoint, text) %}
+  {% set href = url_for(endpoint) %}
+  {% set is_current = request.path == href or (href != '/' and request.path.startswith(href.rstrip('/'))) %}
+  <a href="{{ href }}" {% if is_current %}aria-current="page"{% endif %}>{{ text }}</a>
+{% endmacro %}
+
+{% macro badge(status) %}
+  <span class="badge {{ status }}">{{ STATUS[status] }}</span>
+{% endmacro %}
+
+{% macro state(membership) %}
+  {% set colors = {'Действует': 'attended', 'Отменён': 'cancelled', 'Ждёт оплаты': 'missed'} %}
+  <span class="badge {{ colors.get(membership.state, '') }}">{{ membership.state }}</span>
+{% endmacro %}
+
+{% macro visits(left, limit) %}
+  {{ 'Без ограничения' if limit is none else left ~ ' из ' ~ limit }}
+{% endmacro %}
+
+{% macro options(rows, key, name, selected) %}
+  {% for row in rows %}
+    <option value="{{ row[key] }}" {{ 'selected' if row[key]|string == selected|string }}>{{ row[name] }}</option>
+  {% endfor %}
+{% endmacro %}
+
+{% macro pager(endpoint, page, pages) %}
+  {% if pages > 1 %}
+    <nav class="pages" aria-label="Страницы">
+      {% for number in range(1, pages + 1) %}
+        <a href="{{ url_for(endpoint, page=number, **kwargs) }}" {% if number == page %}aria-current="page"{% endif %}>{{ number }}</a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+{% endmacro %}

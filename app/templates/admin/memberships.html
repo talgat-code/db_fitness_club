@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, state, visits with context %}
+{% block title %}Абонементы{% endblock %}
+
+{% block content %}
+  <h1>Абонементы и оплаты</h1>
+  <nav class="pages" aria-label="Состояние">
+    <a href="{{ url_for('admin.memberships') }}" {% if not current_state %}aria-current="page"{% endif %}>Все</a>
+    {% for name in states %}
+      <a href="{{ url_for('admin.memberships', state=name) }}" {% if current_state == name %}aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if memberships %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">№</th>
+            <th>Клиент</th>
+            <th>Тариф</th>
+            <th>Срок</th>
+            <th>Осталось</th>
+            <th>Состояние</th>
+            <th class="num">Цена</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for membership in memberships %}
+            <tr>
+              <td class="num">{{ membership.membership_id }}</td>
+              <td>{{ membership.full_name }}</td>
+              <td>{{ membership.plan_name }}</td>
+              <td>{{ membership.start_date|date }} – {{ membership.end_date|date }}</td>
+              <td>{{ visits(membership.visits_left, membership.visit_limit) }}</td>
+              <td>{{ state(membership) }}</td>
+              <td class="num">{{ membership.price|money }}</td>
+              <td>
+                <div class="row">
+                  {% if membership.state == 'Ждёт оплаты' %}
+                    <form method="post" action="{{ url_for('admin.membership_pay', membership_id=membership.membership_id) }}"
+                          data-confirm="Подтвердить, что получено {{ membership.price|money }} от клиента {{ membership.full_name }}?">
+                      {{ csrf() }}
+                      <button class="link">Оплата получена</button>
+                    </form>
+                  {% endif %}
+                  {% if membership.state in ('Действует', 'Ждёт оплаты') %}
+                    <form method="post" action="{{ url_for('admin.membership_cancel', membership_id=membership.membership_id) }}"
+                          data-confirm="Отменить абонемент №{{ membership.membership_id }}? Записи на будущие занятия тоже отменятся.">
+                      {{ csrf() }}
+                      <button class="link danger">Отменить</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <section class="empty">
+      <h2>Абонементов в таком состоянии нет</h2>
+    </section>
+  {% endif %}
+{% endblock %}

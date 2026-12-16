@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, options with context %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  {% set form = request.form or training %}
+  {% if training.starts_at %}
+    {% set old_start = training.starts_at.strftime('%Y-%m-%dT%H:%M') %}
+    {% set back_url = url_for('admin.session_page', session_id=training.session_id) %}
+  {% else %}
+    {% set old_start = '' %}
+    {% set back_url = url_for('admin.sessions') %}
+  {% endif %}
+  <form class="card narrow" method="post">
+    <h1>{{ title }}</h1>
+    {{ csrf() }}
+    <label>
+      Вид занятия
+      <select name="class_type_id" required>
+        <option value="">Выберите</option>
+        {{ options(class_types, 'class_type_id', 'class_name', form.class_type_id) }}
+      </select>
+    </label>
+    <label>
+      Тренер
+      <select name="trainer_id" required>
+        <option value="">Выберите</option>
+        {{ options(trainers, 'trainer_id', 'full_name', form.trainer_id) }}
+      </select>
+    </label>
+    <label>
+      Зал
+      <select name="hall_id" required>
+        <option value="">Выберите</option>
+        {{ options(halls, 'hall_id', 'hall_name', form.hall_id) }}
+      </select>
+    </label>
+    <label>
+      Начало
+      <input type="datetime-local" name="starts_at" required value="{{ request.form.starts_at or old_start }}">
+    </label>
+    {% if training.session_id %}
+      <p class="muted">Если клиенты уже записаны, можно сменить только тренера и зал.</p>
+    {% endif %}
+    <button>Сохранить</button>
+    <p><a href="{{ back_url }}">Отмена</a></p>
+  </form>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% from "_macros.html" import csrf, flashes, nav_link with context %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Клуб{% endblock %} | FitClub</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block page %}{% endblock %}">
+  <header>
+    <div class="bar">
+      <a class="logo" href="{{ url_for('home.index') }}">FitClub</a>
+      <nav aria-label="Основное меню">
+        {% if not user %}
+          <a href="{{ url_for('home.index') }}#classes">Занятия</a>
+          <a href="{{ url_for('home.index') }}#trainers">Тренеры</a>
+          <a href="{{ url_for('home.index') }}#plans">Абонементы</a>
+        {% elif user.role == 'admin' %}
+          {{ nav_link('dashboard.page', 'Dashboard') }}
+          {{ nav_link('admin.sessions', 'Расписание') }}
+          {{ nav_link('admin.bookings', 'Записи') }}
+          {{ nav_link('admin.memberships', 'Абонементы') }}
+          {{ nav_link('admin.clients', 'Клиенты') }}
+          {{ nav_link('directories.index', 'Справочники') }}
+          {{ nav_link('admin.reports', 'Отчёты') }}
+        {% else %}
+          {{ nav_link('home.index', 'Главная') }}
+          {{ nav_link('client.schedule', 'Расписание') }}
+          {{ nav_link('client.bookings', 'Мои занятия') }}
+          {{ nav_link('client.memberships', 'Абонементы') }}
+          {{ nav_link('client.profile', 'Профиль') }}
+        {% endif %}
+      </nav>
+      {% if user %}
+        <form class="account" method="post" action="{{ url_for('auth.logout') }}">
+          {{ csrf() }}
+          <span>{{ user.full_name or 'Администратор' }}</span>
+          <button class="link">Выйти</button>
+        </form>
+      {% else %}
+        <div class="account"><a href="{{ url_for('auth.login') }}">Войти</a></div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main>
+    {% block messages %}{{ flashes() }}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if not user or user.role != 'admin' %}
+    <footer>
+      <div>
+        <span>Fitness Club Management System</span>
+        <span>Фото: Unsplash</span>
+      </div>
+    </footer>
+  {% endif %}
+
+  <dialog id="confirm">
+    <p></p>
+    <div class="actions">
+      <button type="button" class="secondary" value="no">Отмена</button>
+      <button type="button" value="yes">Подтвердить</button>
+    </div>
+  </dialog>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

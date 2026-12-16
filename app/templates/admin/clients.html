@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Клиенты{% endblock %}
+
+{% block content %}
+  <h1>Клиенты</h1>
+  <form class="filters" method="get">
+    <label class="grow">
+      Поиск
+      <input type="search" name="q" maxlength="100" placeholder="Имя, телефон или email" value="{{ search }}">
+    </label>
+    <button>Найти</button>
+  </form>
+
+  {% if clients %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Имя</th>
+            <th>Телефон</th>
+            <th>Email</th>
+            <th>Дата рождения</th>
+            <th class="num">Посещений</th>
+            <th class="num">Оплачено</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for client in clients %}
+            <tr>
+              <td>{{ client.full_name }}</td>
+              <td>{{ client.phone }}</td>
+              <td>{{ client.email }}</td>
+              <td>{{ client.birth_date|date }}</td>
+              <td class="num">{{ client.visits }}</td>
+              <td class="num">{{ client.total_paid|money }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Отменённые и неоплаченные абонементы не учитываются.</p>
+  {% else %}
+    <section class="empty">
+      <h2>Клиенты не найдены</h2>
+    </section>
+  {% endif %}
+{% endblock %}

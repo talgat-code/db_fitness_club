@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Отчёты{% endblock %}
+
+{% block content %}
+  <h1>Аналитические отчёты</h1>
+
+  <h2>1. Продажи по месяцам</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Месяц</th>
+          <th class="num">Продано</th>
+          <th class="num">Клиентов</th>
+          <th class="num">Выручка</th>
+          <th class="num">Средняя цена</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in monthly_sales %}
+          <tr>
+            <td>{{ row.month }}</td>
+            <td class="num">{{ row.sold }}</td>
+            <td class="num">{{ row.clients_count }}</td>
+            <td class="num">{{ row.revenue|money }}</td>
+            <td class="num">{{ row.avg_price|money }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>2. Популярность занятий</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Занятие</th>
+          <th class="num">Проведено</th>
+          <th class="num">Посещений</th>
+          <th class="num">В среднем человек</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in class_popularity %}
+          <tr>
+            <td>{{ row.class_name }}</td>
+            <td class="num">{{ row.sessions_count }}</td>
+            <td class="num">{{ row.visits }}</td>
+            <td class="num">{{ row.avg_people }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>3. Группы клиентов по сумме оплат</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Группа</th>
+          <th class="num">Клиентов</th>
+          <th class="num">Выручка</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in client_groups %}
+          <tr>
+            <td>{{ row.client_group }}</td>
+            <td class="num">{{ row.clients_count }}</td>
+            <td class="num">{{ row.revenue|money }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

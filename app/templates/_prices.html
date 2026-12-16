@@ -1,0 +1,15 @@
+{% if plans %}
+  <ul class="prices">
+    {% for plan in plans %}
+      <li>
+        <h3>{{ plan.plan_name }}</h3>
+        <span>{{ 'Посещения без ограничения' if plan.visit_limit is none else 'Посещений: ' ~ plan.visit_limit }}</span>
+        <span class="muted">{{ plan.duration_days }} дн.</span>
+        <p class="price">{{ plan.price|money }}</p>
+        <a class="button" href="{{ url_for('client.buy', plan_id=plan.plan_id) }}">Выбрать</a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="muted">Сейчас тарифов в продаже нет.</p>
+{% endif %}

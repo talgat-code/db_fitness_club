@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "_macros.html" import options with context %}
+{% block title %}Dashboard{% endblock %}
+
+{% macro sql(name) %}
+  <details>
+    <summary>SQL-запрос</summary>
+    <pre data-sql="{{ name }}"></pre>
+  </details>
+{% endmacro %}
+
+{% macro kpi(name, label) %}
+  <div>
+    <span>{{ label }}</span>
+    <strong data-kpi="{{ name }}">…</strong>
+  </div>
+{% endmacro %}
+
+{% macro chart(id, title) %}
+  <section class="panel">
+    <h2>{{ title }}</h2>
+    <div class="chart">
+      <canvas id="{{ id }}" role="img" aria-label="{{ title }}"></canvas>
+      <p class="no-data" hidden>Нет данных за выбранный период</p>
+    </div>
+    {{ sql(id) }}
+  </section>
+{% endmacro %}
+
+{% block content %}
+  <div class="head">
+    <h1>Dashboard / Analytics</h1>
+    <p class="muted" id="updated"></p>
+  </div>
+
+  <form class="filters" id="filters">
+    <label>
+      С даты
+      <input type="date" name="from">
+    </label>
+    <label>
+      По дату
+      <input type="date" name="to">
+    </label>
+    <label>
+      Тариф
+      <select name="plan">
+        <option value="">Все тарифы</option>
+        {{ options(plans, 'plan_id', 'plan_name', '') }}
+      </select>
+    </label>
+    <button id="refresh">Обновить</button>
+    <button type="button" class="secondary" id="reset">Сбросить фильтры</button>
+  </form>
+  <p class="flash error" id="error" role="alert" hidden></p>
+
+  <div id="content" data-url="{{ url_for('dashboard.data') }}">
+    <section class="panel">
+      <div class="kpis">
+        {{ kpi('revenue', 'Выручка') }}
+        {{ kpi('memberships_sold', 'Продано абонементов') }}
+        {{ kpi('bookings_count', 'Записей на занятия') }}
+        {{ kpi('visits', 'Посещений') }}
+      </div>
+      <p class="muted">Выручка считается по дате оплаты, записи и посещения по дате занятия. Отменённые не учитываются.</p>
+      {{ sql('kpi') }}
+    </section>
+
+    {{ chart('months', 'Выручка по месяцам, тыс. ₸') }}
+    <div class="two">
+      {{ chart('classes', 'Записи по видам занятий') }}
+      {{ chart('statuses', 'Записи по статусам') }}
+    </div>
+
+    <section class="panel">
+      <h2>Работа тренеров</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Тренер</th>
+              <th class="num">Занятий с записями</th>
+              <th class="num">Разных клиентов</th>
+              <th class="num">Записей</th>
+              <th class="num">Посещений</th>
+              <th class="num">Пропусков</th>
+            </tr>
+          </thead>
+          <tbody id="trainers"></tbody>
+        </table>
+      </div>
+      {{ sql('trainers') }}
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>const STATUS = {{ STATUS|tojson }};</script>
+  <script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+{% endblock %}

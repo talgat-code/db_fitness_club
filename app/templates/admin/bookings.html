@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, pager with context %}
+{% block title %}Записи{% endblock %}
+
+{% block content %}
+  <h1>Записи на занятия</h1>
+  <nav class="pages" aria-label="Статус записи">
+    <a href="{{ url_for('admin.bookings') }}" {% if not status %}aria-current="page"{% endif %}>Все</a>
+    {% for key, name in STATUS.items() %}
+      <a href="{{ url_for('admin.bookings', status=key) }}" {% if status == key %}aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if bookings %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Запись сделана</th>
+            <th>Клиент</th>
+            <th>Занятие</th>
+            <th>Начало</th>
+            <th>Тренер</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in bookings %}
+            <tr>
+              <td>{{ booking.booked_at|dt }}</td>
+              <td>{{ booking.full_name }}</td>
+              <td><a href="{{ url_for('admin.session_page', session_id=booking.session_id) }}">{{ booking.class_name }}</a></td>
+              <td>{{ booking.starts_at|dt }}</td>
+              <td>{{ booking.trainer }}</td>
+              <td>{{ badge(booking.status) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ pager('admin.bookings', page, pages, status=status) }}
+  {% else %}
+    <section class="empty">
+      <h2>Записей с таким статусом нет</h2>
+    </section>
+  {% endif %}
+{% endblock %}

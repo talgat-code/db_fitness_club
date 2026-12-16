@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import options, pager with context %}
+{% block title %}Расписание{% endblock %}
+
+{% block content %}
+  <div class="head">
+    <h1>Расписание</h1>
+    <a class="button" href="{{ url_for('admin.session_new') }}">Добавить занятие</a>
+  </div>
+  <nav class="pages" aria-label="Период">
+    <a href="{{ url_for('admin.sessions', class_type=class_type) }}" {% if period == 'future' %}aria-current="page"{% endif %}>Будущие</a>
+    <a href="{{ url_for('admin.sessions', period='past', class_type=class_type) }}" {% if period == 'past' %}aria-current="page"{% endif %}>Прошедшие</a>
+  </nav>
+  <form class="filters" method="get">
+    <input type="hidden" name="period" value="{{ period }}">
+    <label>
+      Вид занятия
+      <select name="class_type">
+        <option value="">Все</option>
+        {{ options(class_types, 'class_type_id', 'class_name', class_type) }}
+      </select>
+    </label>
+    <button>Показать</button>
+  </form>
+
+  {% if sessions %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Начало</th>
+            <th>Занятие</th>
+            <th>Тренер</th>
+            <th>Зал</th>
+            <th class="num">Записано</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for session in sessions %}
+            <tr>
+              <td>{{ session.starts_at|dt }}</td>
+              <td>{{ session.class_name }}</td>
+              <td>{{ session.trainer }}</td>
+              <td>{{ session.hall_name }}</td>
+              <td class="num">{{ session.booked }} из {{ session.capacity }}</td>
+              <td><a href="{{ url_for('admin.session_page', session_id=session.session_id) }}">Открыть</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ pager('admin.sessions', page, pages, period=period, class_type=class_type) }}
+  {% else %}
+    <section class="empty">
+      <h2>Занятий нет</h2>
+      <p>Добавьте занятие или измените фильтр.</p>
+    </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import state, visits with context %}
+{% block title %}Абонементы{% endblock %}
+
+{% block content %}
+  <h1>Абонементы</h1>
+  <div class="passes">
+    {% for membership in memberships if membership.state in ('Действует', 'Ждёт оплаты') %}
+      <article class="pass">
+        <img src="{{ url_for('static', filename='img/hall.jpg') }}" alt="">
+        <div>
+          {{ state(membership) }}
+          <h3>{{ membership.plan_name }}</h3>
+        </div>
+        <dl>
+          <dt>Клиент</dt>
+          <dd>{{ user.full_name }}</dd>
+          <dt>Действует до</dt>
+          <dd>{{ membership.end_date|date }}</dd>
+          <dt>Осталось</dt>
+          <dd>{{ visits(membership.visits_left, membership.visit_limit) }}</dd>
+        </dl>
+      </article>
+    {% endfor %}
+  </div>
+
+  <h2>Мои абонементы</h2>
+  {% if memberships %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Тариф</th>
+            <th>Срок</th>
+            <th>Осталось посещений</th>
+            <th>Оплата</th>
+            <th>Состояние</th>
+            <th class="num">Цена</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for membership in memberships %}
+            <tr>
+              <td>{{ membership.plan_name }}</td>
+              <td>{{ membership.start_date|date }} – {{ membership.end_date|date }}</td>
+              <td>{{ visits(membership.visits_left, membership.visit_limit) }}</td>
+              <td>{{ METHOD[membership.payment_method] }}</td>
+              <td>{{ state(membership) }}</td>
+              <td class="num">{{ membership.price|money }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">У вас пока нет абонементов.</p>
+  {% endif %}
+
+  <h2>Тарифы клуба</h2>
+  {% include "_prices.html" %}
+{% endblock %}

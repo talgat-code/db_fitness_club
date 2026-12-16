@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, csrf with context %}
+{% block title %}Мои занятия{% endblock %}
+
+{% block content %}
+  <h1>Мои занятия</h1>
+
+  <h2>Предстоящие</h2>
+  {% if future %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Когда</th>
+            <th>Занятие</th>
+            <th>Тренер</th>
+            <th>Зал</th>
+            <th>Абонемент</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in future %}
+            <tr>
+              <td>{{ booking.starts_at|dt }}</td>
+              <td>{{ booking.class_name }}</td>
+              <td>{{ booking.trainer }}</td>
+              <td>{{ booking.hall_name }}</td>
+              <td>{{ booking.plan_name }}</td>
+              <td>
+                <form method="post" action="{{ url_for('client.cancel', session_id=booking.session_id) }}"
+                      data-confirm="Отменить запись: {{ booking.class_name }}, {{ booking.starts_at|dt }}?">
+                  {{ csrf() }}
+                  <button class="link danger">Отменить запись</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Записей пока нет.</p>
+    <a class="button" href="{{ url_for('client.schedule') }}">Открыть расписание</a>
+  {% endif %}
+
+  {% if past %}
+    <h2>История</h2>
+    <p class="muted">Посещено занятий: {{ visits }}</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Когда</th>
+            <th>Занятие</th>
+            <th>Тренер</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in past %}
+            <tr>
+              <td>{{ booking.starts_at|dt }}</td>
+              <td>{{ booking.class_name }}</td>
+              <td>{{ booking.trainer }}</td>
+              <td>{{ badge(booking.status) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

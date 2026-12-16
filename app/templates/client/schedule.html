@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, options with context %}
+{% block title %}Расписание{% endblock %}
+
+{% block content %}
+  <h1>Расписание</h1>
+  {% for membership in active %}
+    <p>
+      Абонемент «{{ membership.plan_name }}» действует до {{ membership.end_date|date }},
+      {{ 'посещения без ограничения' if membership.visit_limit is none else 'осталось посещений: ' ~ membership.visits_left }}.
+    </p>
+  {% else %}
+    <p class="flash">
+      Сейчас у вас нет действующего абонемента.
+      <a href="{{ url_for('client.memberships') }}">Выбрать абонемент</a>
+    </p>
+  {% endfor %}
+
+  <form class="filters" method="get">
+    <label class="grow">
+      Занятие
+      <select name="class_type">
+        <option value="">Все</option>
+        {{ options(class_types, 'class_type_id', 'class_name', class_type) }}
+      </select>
+    </label>
+    <label class="grow">
+      Тренер
+      <select name="trainer">
+        <option value="">Все</option>
+        {{ options(trainers, 'trainer_id', 'full_name', trainer) }}
+      </select>
+    </label>
+    <label class="grow">
+      Уровень
+      <select name="level">
+        <option value="">Любой</option>
+        {% for name in levels %}
+          <option {{ 'selected' if name == level }}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button>Показать</button>
+    {% if class_type or trainer or level %}
+      <a href="{{ url_for('client.schedule') }}">Сбросить</a>
+    {% endif %}
+  </form>
+
+  {% for day, day_sessions in sessions|groupby('day') %}
+    <h2 class="day">{{ day|date }} <span>{{ day|weekday }}</span></h2>
+    <ul class="sessions">
+      {% for session in day_sessions %}
+        <li>
+          <img src="{{ photo('classes', session.class_type_id) }}" alt="">
+          <time datetime="{{ session.starts_at.isoformat() }}">{{ session.starts_at.strftime('%H:%M') }}</time>
+          <div>
+            <strong>{{ session.class_name }}</strong>
+            <span class="muted">{{ session.level }} уровень, {{ session.duration_min }} мин, около {{ session.calories_burned }} ккал</span>
+            {% if session.description %}
+              <span class="muted">{{ session.description }}</span>
+            {% endif %}
+          </div>
+          <div>
+            {{ session.trainer }}
+            <span class="muted">{{ session.hall_name }}</span>
+          </div>
+          {% if session.free_places %}
+            <div class="enough">Мест: {{ session.free_places }} из {{ session.capacity }}</div>
+          {% else %}
+            <div>Мест нет</div>
+          {% endif %}
+          {% if session.is_mine %}
+            <span class="badge attended">Вы записаны</span>
+          {% elif session.free_places %}
+            <form method="post" action="{{ url_for('client.book', session_id=session.session_id) }}"
+                  data-confirm="Записаться: {{ session.class_name }}, {{ session.starts_at|dt }}?">
+              {{ csrf() }}
+              <button>Записаться</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <section class="empty">
+      <h2>Занятий не найдено</h2>
+      <p>Измените фильтры или загляните позже.</p>
+    </section>
+  {% endfor %}
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, csrf with context %}
+{% block title %}{{ training.class_name }}{% endblock %}
+
+{% macro status_button(person, status, text, style='') %}
+  <form method="post" action="{{ url_for('admin.booking_status', session_id=training.session_id, client_id=person.client_id) }}"
+        data-confirm="{{ person.full_name }}: изменить статус на «{{ STATUS[status] }}»?">
+    {{ csrf() }}
+    <input type="hidden" name="status" value="{{ status }}">
+    <button class="link {{ style }}">{{ text }}</button>
+  </form>
+{% endmacro %}
+
+{% block content %}
+  <p><a href="{{ url_for('admin.sessions', period='past' if training.is_started else None) }}">← Расписание</a></p>
+  <h1>{{ training.class_name }}, {{ training.starts_at|dt }}</h1>
+  <div class="row">
+    <a class="button" href="{{ url_for('admin.session_edit', session_id=training.session_id) }}">Изменить</a>
+    {% if not people %}
+      <form method="post" action="{{ url_for('admin.session_delete', session_id=training.session_id) }}"
+            data-confirm="Удалить занятие из расписания?">
+        {{ csrf() }}
+        <button class="secondary danger">Удалить</button>
+      </form>
+    {% endif %}
+  </div>
+  <dl>
+    <dt>Тренер</dt>
+    <dd>{{ training.trainer }}</dd>
+    <dt>Зал</dt>
+    <dd>{{ training.hall_name }}</dd>
+    <dt>Уровень</dt>
+    <dd>{{ training.level }}</dd>
+    <dt>Длительность</dt>
+    <dd>{{ training.duration_min }} мин</dd>
+    <dt>Занято мест</dt>
+    <dd>{{ booked }} из {{ training.capacity }}</dd>
+  </dl>
+
+  <h2>Записи клиентов</h2>
+  {% if people %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Клиент</th>
+            <th>Телефон</th>
+            <th>Абонемент</th>
+            <th>Записан</th>
+            <th>Статус</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for person in people %}
+            <tr>
+              <td>{{ person.full_name }}</td>
+              <td>{{ person.phone }}</td>
+              <td>{{ person.plan_name }}</td>
+              <td>{{ person.booked_at|dt }}</td>
+              <td>{{ badge(person.status) }}</td>
+              <td>
+                <div class="row">
+                  {% if person.status != 'cancelled' and not training.is_started %}
+                    {{ status_button(person, 'cancelled', 'Снять запись', 'danger') }}
+                  {% endif %}
+                  {% if person.status in ('booked', 'missed') and training.is_started %}
+                    {{ status_button(person, 'attended', 'Отметить посещение') }}
+                  {% endif %}
+                  {% if person.status in ('booked', 'attended') and training.is_started %}
+                    {{ status_button(person, 'missed', 'Отметить пропуск', 'danger') }}
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">На занятие пока никто не записан.</p>
+  {% endif %}
+{% endblock %}
